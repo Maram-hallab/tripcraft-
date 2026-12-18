@@ -206,7 +206,4 @@ npx prettier --write "src/**/*.{ts,html,css}"   # formatage du code
 
 ## 9. Répartition des rôles
 
-| Membre | Contributions |
-|---|---|
-| Souha Attigue | [À COMPLÉTER] |
-| Maram Hallab | [À COMPLÉTER] |
+| Membres: Souha Attigue | Maram Hallab |

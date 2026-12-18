@@ -1,0 +1,87 @@
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.search-submit {
+  border-radius: var(--radius-sm);
+  min-height: 47px;
+}
+
+/* ----- deux façons de voyager ----- */
+.ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.way {
+  padding: 30px;
+}
+
+.way-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-teal-light);
+  font-size: 26px;
+}
+
+.way h3 {
+  margin: 16px 0 10px;
+  font-size: 22px;
+}
+
+.way ol {
+  margin: 0 0 22px;
+  padding-left: 20px;
+  color: var(--color-muted);
+}
+
+.way li {
+  margin-bottom: 6px;
+}
+
+/* ----- avantages ----- */
+.advantages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+}
+
+.advantage {
+  padding: 28px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-soft);
+  text-align: center;
+  transition: transform 0.3s;
+}
+
+.advantage:hover {
+  transform: translateY(-4px);
+}
+
+.advantage span {
+  font-size: 34px;
+}
+
+.advantage h3 {
+  margin: 12px 0 8px;
+}
+
+.advantage p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+@media (max-width: 800px) {
+  .ways,
+  .advantages {
+    grid-template-columns: 1fr;
+  }
+}

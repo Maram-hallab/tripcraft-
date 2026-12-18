@@ -1,0 +1,111 @@
+.trip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.trip {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 24px;
+}
+
+.trip-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.trip-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.trip-title h3 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.draft {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-soft);
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 8px 0 12px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.items li {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-teal-light);
+  font-size: 13px;
+}
+
+.items li.missing {
+  background: var(--color-bg-soft);
+  color: var(--color-muted);
+}
+
+.trip-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trip-side .price-tag {
+  margin: 0;
+}
+
+.budget {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.budget.over {
+  color: var(--color-danger);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 750px) {
+  .trip {
+    flex-direction: column;
+  }
+
+  .trip-side {
+    align-items: flex-start;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+}

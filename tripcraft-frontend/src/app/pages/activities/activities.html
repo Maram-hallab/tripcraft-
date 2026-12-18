@@ -1,0 +1,65 @@
+<app-page-hero
+  tag="EXPLOREZ • VIVEZ • DÉCOUVREZ"
+  heading="Des expériences uniques"
+  highlight="vous attendent"
+  text="Ajoutez des activités à votre voyage : vous pourrez ensuite les placer jour par jour dans le planificateur."
+  image="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1600&q=70"
+/>
+
+<section class="section" aria-labelledby="activities-title">
+  <div class="results-header">
+    <div class="section-heading">
+      <span class="section-label">Nos expériences</span>
+      <h2 id="activities-title">Explorez nos activités</h2>
+      @if (!loading() && !error()) {
+        <p class="results-count" aria-live="polite">{{ filteredActivities().length }} activité(s)</p>
+      }
+    </div>
+
+    <div class="field search">
+      <label for="activity-search">Rechercher</label>
+      <input
+        id="activity-search"
+        type="search"
+        class="input"
+        placeholder="Nom ou ville…"
+        [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event)"
+      />
+    </div>
+  </div>
+
+  <!-- Catégories -->
+  <div class="chips" role="group" aria-label="Filtrer par catégorie">
+    @for (category of categories(); track category) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="selectedCategory() === category"
+        (click)="selectedCategory.set(category)"
+      >
+        {{ category }}
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <app-loading-skeleton [count]="6" />
+  } @else if (error()) {
+    <app-empty-state type="error" icon="⚠️" heading="Les activités n'ont pas pu être chargées" [message]="error()">
+      <button type="button" class="btn btn-dark btn-sm" (click)="load()">Réessayer</button>
+    </app-empty-state>
+  } @else {
+    <div class="card-grid">
+      @for (activity of filteredActivities(); track activity.id) {
+        <app-activity-card class="fade-in" [activity]="activity" />
+      } @empty {
+        <app-empty-state icon="🧭" heading="Aucune activité trouvée" message="Essayez une autre catégorie ou une autre recherche.">
+          <button type="button" class="btn btn-dark btn-sm" (click)="resetFilters()">Voir toutes les activités</button>
+        </app-empty-state>
+      }
+    </div>
+  }
+</section>
+
+<app-trip-bar />

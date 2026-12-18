@@ -1,0 +1,174 @@
+<app-page-hero
+  tag="✈ TRIPCRAFT AIR TRAVEL"
+  heading="Trouvez votre prochain vol"
+  text="Comparez les vols au départ de Tunisie et ajoutez celui qui vous convient à votre voyage."
+  image="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1600&q=70"
+/>
+
+<!-- RECHERCHE -->
+<section class="section section-soft" aria-labelledby="flight-search-title">
+  <div class="section-heading">
+    <h2 id="flight-search-title">Rechercher un vol</h2>
+    <p>Prix aller-retour par passager. Votre voyage compte {{ trip.draft().travelers }} voyageur(s).</p>
+  </div>
+
+  <form class="search-panel" (ngSubmit)="search()">
+    <div class="field">
+      <label for="from">Ville de départ</label>
+      <input id="from" name="from" class="input" [(ngModel)]="from" placeholder="Ex : Tunis" />
+    </div>
+    <div class="field">
+      <label for="to">Destination</label>
+      <input id="to" name="to" class="input" [(ngModel)]="to" placeholder="Ex : Istanbul" />
+    </div>
+    <button type="submit" class="btn btn-primary search-submit">
+      <span aria-hidden="true">🔍</span> Rechercher
+    </button>
+  </form>
+</section>
+
+<!-- RÉSULTATS -->
+<section class="section" aria-labelledby="flights-title">
+  <div class="results-header">
+    <div class="section-heading">
+      <span class="section-label">Nos propositions</span>
+      <h2 id="flights-title">Vols disponibles</h2>
+      @if (!loading() && !error()) {
+        <p class="results-count" aria-live="polite">{{ visibleFlights().length }} vol(s) trouvé(s)</p>
+      }
+    </div>
+
+    <div class="field sort">
+      <label for="sort">Trier par</label>
+      <select id="sort" class="input" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+        <option value="price_asc">Prix croissant</option>
+        <option value="price_desc">Prix décroissant</option>
+        <option value="departure">Heure de départ</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="results-layout">
+    <!-- FILTRES -->
+    <aside class="filters" aria-label="Filtres">
+      <div class="filters-title">
+        <h2>Filtres</h2>
+        <button type="button" class="link-button" (click)="resetFilters()">Réinitialiser</button>
+      </div>
+
+      <fieldset class="filter-group">
+        <legend>Compagnies aériennes</legend>
+        @for (airline of airlines(); track airline) {
+          <label>
+            <input
+              type="checkbox"
+              [checked]="selectedAirlines().includes(airline)"
+              (change)="toggleAirline(airline, $any($event.target).checked)"
+            />
+            {{ airline }}
+          </label>
+        } @empty {
+          <p class="field-hint">Aucune compagnie</p>
+        }
+      </fieldset>
+
+      <fieldset class="filter-group">
+        <legend>Budget maximum</legend>
+        <label for="maxPrice" class="sr-only">Prix maximum par passager</label>
+        <input
+          id="maxPrice"
+          type="range"
+          min="100"
+          step="10"
+          [max]="priceLimit()"
+          [value]="maxPrice()"
+          (input)="maxPrice.set(+$any($event.target).value)"
+          [attr.aria-valuetext]="maxPrice() + ' dinars'"
+        />
+        <p class="field-hint">Jusqu'à {{ maxPrice() | dt }}</p>
+      </fieldset>
+
+      <fieldset class="filter-group">
+        <legend>Type de vol</legend>
+        <label>
+          <input type="checkbox" [checked]="directOnly()" (change)="directOnly.set($any($event.target).checked)" />
+          Vols directs uniquement
+        </label>
+      </fieldset>
+    </aside>
+
+    <!-- LISTE DES VOLS -->
+    <div>
+      @if (loading()) {
+        <app-loading-skeleton variant="row" [count]="4" />
+      } @else if (error()) {
+        <app-empty-state type="error" icon="⚠️" heading="Les vols n'ont pas pu être chargés" [message]="error()">
+          <button type="button" class="btn btn-dark btn-sm" (click)="load()">Réessayer</button>
+        </app-empty-state>
+      } @else {
+        <div class="flight-list">
+          @for (flight of visibleFlights(); track flight.id) {
+            <article class="flight-card card card-hover fade-in" [class.chosen]="isChosen(flight)">
+              <div class="airline">
+                <div class="airline-logo" aria-hidden="true">✈</div>
+                <div>
+                  <h3>{{ flight.airline }}</h3>
+                  <span>{{ flight.stops === 0 ? 'Vol direct' : flight.stops + ' escale(s)' }}</span>
+                </div>
+              </div>
+
+              <div class="flight-route">
+                <div>
+                  <strong>{{ flight.departureTime }}</strong>
+                  <span class="code">{{ flight.fromCode }}</span>
+                  <small>{{ flight.fromCity }}</small>
+                </div>
+
+                <div class="route-line" aria-hidden="true">
+                  <span>{{ flight.duration }}</span>
+                  <div></div>
+                  <small>{{ flight.stops === 0 ? 'Direct' : flight.stops + ' escale' }}</small>
+                </div>
+                <p class="sr-only">Durée {{ flight.duration }}</p>
+
+                <div>
+                  <strong>{{ flight.arrivalTime }}</strong>
+                  <span class="code">{{ flight.toCode }}</span>
+                  <small>{{ flight.toCity }}</small>
+                </div>
+              </div>
+
+              <div class="flight-price">
+                <span>Aller-retour / pers.</span>
+                <strong>{{ flight.price | dt }}</strong>
+                @if (trip.draft().travelers > 1) {
+                  <small>{{ flight.price * trip.draft().travelers | dt }} pour {{ trip.draft().travelers }}</small>
+                }
+                <button
+                  type="button"
+                  class="btn btn-sm"
+                  [class.btn-dark]="!isChosen(flight)"
+                  [class.btn-success]="isChosen(flight)"
+                  [attr.aria-pressed]="isChosen(flight)"
+                  (click)="choose(flight)"
+                >
+                  {{ isChosen(flight) ? 'Vol choisi ✓' : 'Choisir ce vol' }}
+                </button>
+              </div>
+            </article>
+          } @empty {
+            <app-empty-state
+              icon="🔍"
+              heading="Aucun vol ne correspond"
+              message="Essayez une autre destination ou élargissez vos filtres."
+            >
+              <button type="button" class="btn btn-dark btn-sm" (click)="resetFilters()">Réinitialiser les filtres</button>
+            </app-empty-state>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<app-trip-bar />

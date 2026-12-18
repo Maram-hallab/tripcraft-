@@ -1,0 +1,145 @@
+.back {
+  display: inline-block;
+  margin-bottom: 22px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 320px;
+  gap: 32px;
+  align-items: start;
+}
+
+.gallery {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.gallery img {
+  width: 100%;
+  height: 420px;
+  object-fit: cover;
+}
+
+.gallery .badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+}
+
+.destination {
+  margin: 0;
+  color: var(--color-teal-dark);
+  font-weight: 600;
+}
+
+h1 {
+  margin: 6px 0 14px;
+  font-size: clamp(26px, 3vw, 34px);
+}
+
+h2 {
+  font-size: 18px;
+  margin: 22px 0 10px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.description {
+  color: var(--color-muted);
+}
+
+.includes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.includes li {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.includes span {
+  color: var(--color-teal-dark);
+  font-weight: 700;
+}
+
+.booking {
+  position: sticky;
+  top: 100px;
+  padding: 24px;
+}
+
+.booking h2 {
+  margin-top: 0;
+}
+
+.booking .price-tag {
+  margin: 0 0 18px;
+}
+
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.total strong {
+  font-size: 22px;
+}
+
+.note {
+  margin: 14px 0 10px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.link {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .detail {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .booking {
+    grid-column: 1 / -1;
+    position: static;
+  }
+}
+
+@media (max-width: 700px) {
+  .detail {
+    grid-template-columns: 1fr;
+  }
+
+  .gallery img {
+    height: 260px;
+  }
+}

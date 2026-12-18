@@ -1,0 +1,158 @@
+<app-page-hero
+  size="large"
+  tag="✈ EXPLOREZ LE MONDE AVEC NOUS"
+  heading="Votre voyage,"
+  highlight="votre histoire."
+  text="Composez votre voyage étape par étape en suivant votre budget, ou laissez-vous tenter par un pack tout prêt."
+  image="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1600&q=70"
+>
+  <div class="hero-actions">
+    <a href="#search" class="btn btn-primary">Composer mon voyage →</a>
+    <a routerLink="/packs" class="btn btn-light">Voir les packs</a>
+  </div>
+</app-page-hero>
+
+<!-- RECHERCHE -->
+<section class="section section-soft" id="search" aria-labelledby="search-title">
+  <div class="section-heading centered">
+    <span class="section-label">Étape 1</span>
+    <h2 id="search-title">Planifiez votre prochaine aventure</h2>
+    <p>Indiquez où et quand vous partez : nous suivrons votre budget à chaque étape.</p>
+  </div>
+
+  <form class="search-panel" (ngSubmit)="startTrip()">
+    <div class="field">
+      <label for="from">Départ</label>
+      <input id="from" name="from" class="input" [(ngModel)]="search.from" placeholder="Ex : Tunis" />
+    </div>
+
+    <div class="field">
+      <label for="destination">Destination</label>
+      <input id="destination" name="destination" class="input" [(ngModel)]="search.destination"
+             placeholder="Ex : Istanbul" list="destinations" />
+      <datalist id="destinations">
+        <option value="Djerba"></option>
+        <option value="Istanbul"></option>
+        <option value="Paris"></option>
+        <option value="Rome"></option>
+        <option value="Tozeur"></option>
+        <option value="Marrakech"></option>
+      </datalist>
+    </div>
+
+    <div class="field">
+      <label for="startDate">Aller</label>
+      <input id="startDate" name="startDate" type="date" class="input" [min]="today"
+             [(ngModel)]="search.startDate" />
+    </div>
+
+    <div class="field">
+      <label for="endDate">Retour</label>
+      <input id="endDate" name="endDate" type="date" class="input" [min]="search.startDate || today"
+             [(ngModel)]="search.endDate" />
+    </div>
+
+    <div class="field">
+      <label for="travelers">Voyageurs</label>
+      <select id="travelers" name="travelers" class="input" [(ngModel)]="search.travelers">
+        @for (n of travelerOptions; track n) {
+          <option [ngValue]="n">{{ n }} {{ n > 1 ? 'personnes' : 'personne' }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="budget">Budget total (DT)</label>
+      <input id="budget" name="budget" type="number" min="0" step="50" class="input"
+             [(ngModel)]="search.budget" />
+    </div>
+
+    <button type="submit" class="btn btn-primary search-submit">Rechercher</button>
+  </form>
+</section>
+
+<!-- DEUX FAÇONS DE VOYAGER -->
+<section class="section" aria-labelledby="ways-title">
+  <div class="section-heading centered">
+    <span class="section-label">Comment ça marche</span>
+    <h2 id="ways-title">Deux façons de préparer votre voyage</h2>
+  </div>
+
+  <div class="ways">
+    <article class="way card fade-in">
+      <span class="way-icon" aria-hidden="true">🧭</span>
+      <h3>Sur mesure</h3>
+      <ol>
+        <li>Choisissez un vol</li>
+        <li>Ajoutez un hôtel</li>
+        <li>Placez vos activités jour par jour</li>
+        <li>Suivez votre budget en temps réel</li>
+      </ol>
+      <a routerLink="/planner" class="btn btn-dark">Ouvrir le planificateur</a>
+    </article>
+
+    <article class="way card fade-in">
+      <span class="way-icon" aria-hidden="true">🎁</span>
+      <h3>Packs tout prêts</h3>
+      <ol>
+        <li>Parcourez nos voyages déjà organisés</li>
+        <li>Vol, hôtel et activités sont inclus</li>
+        <li>Choisissez le nombre de voyageurs</li>
+        <li>Réservez en un clic</li>
+      </ol>
+      <a routerLink="/packs" class="btn btn-outline">Découvrir les packs</a>
+    </article>
+  </div>
+</section>
+
+<!-- PACKS DU MOMENT -->
+<section class="section section-soft" aria-labelledby="packs-title">
+  <div class="results-header">
+    <div class="section-heading">
+      <span class="section-label">Nos offres</span>
+      <h2 id="packs-title">Les packs du moment</h2>
+      <p>Des voyages déjà organisés, à réserver en un clic.</p>
+    </div>
+    <a routerLink="/packs" class="btn btn-outline btn-sm">Voir tous les packs →</a>
+  </div>
+
+  @if (loading()) {
+    <app-loading-skeleton [count]="3" />
+  } @else if (error()) {
+    <app-empty-state type="error" icon="⚠️" heading="Les packs n'ont pas pu être chargés" [message]="error()">
+      <button type="button" class="btn btn-dark btn-sm" (click)="loadPacks()">Réessayer</button>
+    </app-empty-state>
+  } @else {
+    <div class="card-grid">
+      @for (pack of packs(); track pack.id) {
+        <app-pack-card class="fade-in" [pack]="pack" />
+      }
+    </div>
+  }
+</section>
+
+<!-- AVANTAGES -->
+<section class="section" aria-labelledby="why-title">
+  <div class="section-heading centered">
+    <span class="section-label">Pourquoi Tripcraft ?</span>
+    <h2 id="why-title">Voyagez autrement</h2>
+  </div>
+
+  <div class="advantages">
+    <div class="advantage">
+      <span aria-hidden="true">✈</span>
+      <h3>Tout en un seul endroit</h3>
+      <p>Vols, hôtels et activités réunis sur une seule plateforme.</p>
+    </div>
+    <div class="advantage">
+      <span aria-hidden="true">🗺</span>
+      <h3>Voyage personnalisé</h3>
+      <p>Organisez votre programme jour par jour, selon vos envies.</p>
+    </div>
+    <div class="advantage">
+      <span aria-hidden="true">💰</span>
+      <h3>Budget maîtrisé</h3>
+      <p>Le total et le reste à dépenser sont mis à jour à chaque ajout.</p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,71 @@
+<div class="section">
+  <a routerLink="/packs" class="back">← Tous les packs</a>
+
+  @if (loading()) {
+    <app-loading-skeleton [count]="1" />
+  } @else if (error()) {
+    <app-empty-state type="error" icon="🔎" heading="Pack introuvable" [message]="error()">
+      <a routerLink="/packs" class="btn btn-dark btn-sm">Retour aux packs</a>
+    </app-empty-state>
+  } @else if (pack(); as pack) {
+    <article class="detail fade-in">
+      <div class="gallery">
+        <img [src]="pack.imageUrl" [alt]="'Photo : ' + pack.destination" width="900" height="600" />
+        @if (pack.badge) {
+          <span class="badge">{{ pack.badge }}</span>
+        }
+      </div>
+
+      <div class="info">
+        <p class="destination"><span aria-hidden="true">📍</span> {{ pack.destination }}</p>
+        <h1>{{ pack.name }}</h1>
+
+        <ul class="facts">
+          <li><span aria-hidden="true">◷</span> {{ pack.durationDays }} jours / {{ pack.nights }} nuits</li>
+          <li><span aria-hidden="true">★</span> {{ pack.rating }} / 5</li>
+          <li><span aria-hidden="true">🏷</span> {{ pack.category }}</li>
+        </ul>
+
+        <p class="description">{{ pack.description }}</p>
+
+        <h2>Ce qui est inclus</h2>
+        <ul class="includes">
+          @for (item of pack.includes; track item) {
+            <li><span aria-hidden="true">✓</span> {{ item }}</li>
+          }
+        </ul>
+      </div>
+
+      <!-- Encadré de réservation -->
+      <aside class="booking card" aria-labelledby="booking-title">
+        <h2 id="booking-title">Réserver ce pack</h2>
+        <p class="price-tag">{{ pack.price | dt }} <small>/ personne</small></p>
+
+        <div class="field">
+          <label for="travelers">Nombre de voyageurs</label>
+          <select id="travelers" class="input" [ngModel]="travelers()" (ngModelChange)="travelers.set(+$event)">
+            @for (n of travelerOptions; track n) {
+              <option [ngValue]="n">{{ n }} {{ n > 1 ? 'voyageurs' : 'voyageur' }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="total" aria-live="polite">
+          <span>Total</span>
+          <strong>{{ total() | dt }}</strong>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block" [disabled]="booking()" (click)="reserve()">
+          @if (booking()) {
+            <span class="btn-spinner" aria-hidden="true"></span> Réservation…
+          } @else {
+            Réserver maintenant
+          }
+        </button>
+
+        <p class="note">Paiement simulé : la réservation est créée « en attente » puis confirmée par notre équipe.</p>
+        <a routerLink="/planner" class="link">Je préfère composer mon voyage moi-même →</a>
+      </aside>
+    </article>
+  }
+</div>

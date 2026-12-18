@@ -1,0 +1,155 @@
+<app-page-hero
+  tag="✦ TROUVEZ VOTRE SÉJOUR"
+  heading="Trouvez votre hôtel idéal"
+  text="Des hébergements sélectionnés pour tous les budgets, du riad de charme au resort 5 étoiles."
+  image="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1600&q=70"
+/>
+
+<!-- RECHERCHE -->
+<section class="section section-soft" aria-labelledby="hotel-search-title">
+  <div class="section-heading">
+    <h2 id="hotel-search-title">Rechercher un hôtel</h2>
+    @if (trip.nights() > 0) {
+      <p>Votre séjour : {{ trip.nights() }} nuit(s), {{ trip.rooms() }} chambre(s) pour {{ trip.draft().travelers }} voyageur(s).</p>
+    } @else {
+      <p>Choisissez vos dates dans le planificateur pour voir le prix total du séjour.</p>
+    }
+  </div>
+
+  <form class="search-panel" (ngSubmit)="search()">
+    <div class="field">
+      <label for="city">Ville</label>
+      <input id="city" name="city" class="input" [(ngModel)]="city" placeholder="Ex : Djerba" />
+    </div>
+    <button type="submit" class="btn btn-primary search-submit">
+      <span aria-hidden="true">🔍</span> Rechercher
+    </button>
+  </form>
+</section>
+
+<!-- RÉSULTATS -->
+<section class="section" aria-labelledby="hotels-title">
+  <div class="results-header">
+    <div class="section-heading">
+      <span class="section-label">Nos sélections</span>
+      <h2 id="hotels-title">Hôtels disponibles</h2>
+      @if (!loading() && !error()) {
+        <p class="results-count" aria-live="polite">{{ visibleHotels().length }} hôtel(s) trouvé(s)</p>
+      }
+    </div>
+
+    <div class="field sort">
+      <label for="sort">Trier par</label>
+      <select id="sort" class="input" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+        <option value="price_asc">Prix croissant</option>
+        <option value="price_desc">Prix décroissant</option>
+        <option value="rating">Meilleures notes</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="results-layout">
+    <!-- FILTRES -->
+    <aside class="filters" aria-label="Filtres">
+      <div class="filters-title">
+        <h2>Filtres</h2>
+        <button type="button" class="link-button" (click)="resetFilters()">Réinitialiser</button>
+      </div>
+
+      <fieldset class="filter-group">
+        <legend>Catégorie</legend>
+        @for (stars of starOptions; track stars) {
+          <label>
+            <input type="checkbox" [checked]="selectedStars().includes(stars)"
+                   (change)="toggle('stars', stars, $any($event.target).checked)" />
+            {{ stars }} étoiles
+          </label>
+        }
+      </fieldset>
+
+      <fieldset class="filter-group">
+        <legend>Prix par nuit</legend>
+        <label for="maxPrice" class="sr-only">Prix maximum par nuit</label>
+        <input id="maxPrice" type="range" min="50" step="10" [max]="priceLimit()" [value]="maxPrice()"
+               (input)="maxPrice.set(+$any($event.target).value)" [attr.aria-valuetext]="maxPrice() + ' dinars'" />
+        <p class="field-hint">Jusqu'à {{ maxPrice() | dt }} / nuit</p>
+      </fieldset>
+
+      <fieldset class="filter-group">
+        <legend>Équipements</legend>
+        @for (amenity of amenityOptions; track amenity) {
+          <label>
+            <input type="checkbox" [checked]="selectedAmenities().includes(amenity)"
+                   (change)="toggle('amenities', amenity, $any($event.target).checked)" />
+            {{ amenity }}
+          </label>
+        }
+      </fieldset>
+    </aside>
+
+    <!-- LISTE DES HÔTELS -->
+    <div>
+      @if (loading()) {
+        <app-loading-skeleton variant="row" [count]="3" />
+      } @else if (error()) {
+        <app-empty-state type="error" icon="⚠️" heading="Les hôtels n'ont pas pu être chargés" [message]="error()">
+          <button type="button" class="btn btn-dark btn-sm" (click)="load()">Réessayer</button>
+        </app-empty-state>
+      } @else {
+        <div class="hotel-list">
+          @for (hotel of visibleHotels(); track hotel.id) {
+            <article class="hotel-card card card-hover fade-in" [class.chosen]="isChosen(hotel)">
+              <div class="hotel-image">
+                <img [src]="hotel.imageUrl" [alt]="'Photo de l’hôtel ' + hotel.name" loading="lazy"
+                     decoding="async" width="600" height="400" />
+                @if (hotel.badge) {
+                  <span class="badge">{{ hotel.badge }}</span>
+                }
+              </div>
+
+              <div class="hotel-info">
+                <p class="location"><span aria-hidden="true">📍</span> {{ hotel.city }}, {{ hotel.country }}</p>
+                <h3>{{ hotel.name }}</h3>
+                <p class="stars" [attr.aria-label]="hotel.stars + ' étoiles, note ' + hotel.rating + ' sur 5'">
+                  <span aria-hidden="true">{{ starsLabel(hotel.stars) }}</span>
+                  <span class="rating" aria-hidden="true">{{ hotel.rating }}/5</span>
+                </p>
+                <p class="description">{{ hotel.description }}</p>
+                <ul class="amenities" aria-label="Équipements">
+                  @for (amenity of hotel.amenities; track amenity) {
+                    <li><span aria-hidden="true">{{ icon(amenity) }}</span> {{ amenity }}</li>
+                  }
+                </ul>
+              </div>
+
+              <div class="hotel-price">
+                <span>Par nuit</span>
+                <strong>{{ hotel.pricePerNight | dt }}</strong>
+                @if (trip.nights() > 0) {
+                  <small>{{ hotel.pricePerNight * trip.nights() * trip.rooms() | dt }} pour {{ trip.nights() }} nuit(s)</small>
+                }
+                <button
+                  type="button"
+                  class="btn btn-sm"
+                  [class.btn-dark]="!isChosen(hotel)"
+                  [class.btn-success]="isChosen(hotel)"
+                  [attr.aria-pressed]="isChosen(hotel)"
+                  (click)="choose(hotel)"
+                >
+                  {{ isChosen(hotel) ? 'Hôtel choisi ✓' : 'Choisir cet hôtel' }}
+                </button>
+              </div>
+            </article>
+          } @empty {
+            <app-empty-state icon="🏨" heading="Aucun hôtel ne correspond"
+                             message="Essayez une autre ville ou élargissez vos filtres.">
+              <button type="button" class="btn btn-dark btn-sm" (click)="resetFilters()">Réinitialiser les filtres</button>
+            </app-empty-state>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<app-trip-bar />

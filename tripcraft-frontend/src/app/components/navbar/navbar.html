@@ -1,0 +1,78 @@
+<header class="navbar">
+  <a routerLink="/" class="logo" aria-label="Tripcraft, retour à l'accueil">
+    <span class="logo-icon" aria-hidden="true">✈</span>
+    TRIPCRAFT
+  </a>
+
+  <!-- Bouton du menu mobile -->
+  <button
+    type="button"
+    class="burger"
+    [attr.aria-expanded]="menuOpen()"
+    aria-controls="main-menu"
+    [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'"
+    (click)="toggleMenu()"
+  >
+    <span aria-hidden="true"></span>
+    <span aria-hidden="true"></span>
+    <span aria-hidden="true"></span>
+  </button>
+
+  <nav id="main-menu" class="menu" [class.open]="menuOpen()" aria-label="Navigation principale">
+    <ul class="nav-links">
+      @for (link of links; track link.path) {
+        <li>
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: link.exact }"
+          >
+            {{ link.label }}
+            @if (link.path === '/planner' && trip.itemCount() > 0) {
+              <span class="count" [attr.aria-label]="trip.itemCount() + ' éléments dans votre voyage'">
+                {{ trip.itemCount() }}
+              </span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+
+    <div class="nav-actions">
+      @if (auth.user(); as user) {
+        <div class="user-menu">
+          <button
+            type="button"
+            class="user-button"
+            [attr.aria-expanded]="userMenuOpen()"
+            aria-haspopup="true"
+            aria-controls="user-dropdown"
+            (click)="toggleUserMenu()"
+          >
+            <span class="avatar" aria-hidden="true">{{ user.full_name.charAt(0) }}</span>
+            {{ auth.firstName() }}
+            <span class="chevron" aria-hidden="true">▾</span>
+          </button>
+
+          @if (userMenuOpen()) {
+            <ul id="user-dropdown" class="dropdown">
+              <li><a routerLink="/profile">Mon profil</a></li>
+              <li><a routerLink="/my-trips">Mes voyages</a></li>
+              <li><a routerLink="/reservations">Mes réservations</a></li>
+              @if (auth.isAdmin()) {
+                <li><a routerLink="/admin">Administration</a></li>
+              }
+              <li>
+                <button type="button" class="logout" (click)="logout()">Se déconnecter</button>
+              </li>
+            </ul>
+          }
+        </div>
+      } @else {
+        <a routerLink="/login" class="btn btn-outline btn-sm">Connexion</a>
+        <a routerLink="/register" class="btn btn-primary btn-sm">Créer un compte</a>
+      }
+    </div>
+  </nav>
+</header>

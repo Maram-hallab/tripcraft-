@@ -1,0 +1,83 @@
+<app-page-hero
+  tag="MON ESPACE"
+  heading="Mes voyages"
+  text="Retrouvez les voyages que vous avez composés : modifiez-les, réservez-les ou supprimez-les."
+  image="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1600&q=70"
+/>
+
+<section class="section" aria-labelledby="trips-title">
+  <div class="results-header">
+    <div class="section-heading">
+      <span class="section-label">Voyages enregistrés</span>
+      <h2 id="trips-title">Mes voyages composés</h2>
+      @if (!loading() && !error()) {
+        <p class="results-count">{{ trips().length }} voyage(s)</p>
+      }
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" (click)="newTrip()">+ Nouveau voyage</button>
+  </div>
+
+  @if (loading()) {
+    <app-loading-skeleton variant="row" [count]="3" />
+  } @else if (error()) {
+    <app-empty-state type="error" icon="⚠️" heading="Vos voyages n'ont pas pu être chargés" [message]="error()">
+      <button type="button" class="btn btn-dark btn-sm" (click)="load()">Réessayer</button>
+    </app-empty-state>
+  } @else {
+    <div class="trip-list">
+      @for (trip of trips(); track trip.id) {
+        <article class="trip card fade-in" [attr.aria-labelledby]="'trip-' + trip.id">
+          <div class="trip-main">
+            <div class="trip-title">
+              <h3 [id]="'trip-' + trip.id">{{ trip.name }}</h3>
+              @if (reservationByTrip().get(trip.id); as reservation) {
+                <app-status-badge [status]="reservation.status" />
+              } @else {
+                <span class="draft">Non réservé</span>
+              }
+            </div>
+            <p class="meta">
+              <span><span aria-hidden="true">📍</span> {{ trip.destination }}</span>
+              <span><span aria-hidden="true">📅</span> {{ trip.startDate | frDate: 'short' }} → {{ trip.endDate | frDate }}</span>
+              <span><span aria-hidden="true">👥</span> {{ trip.travelers }} voyageur(s)</span>
+            </p>
+
+            <ul class="items">
+              <li [class.missing]="!trip.flight">
+                ✈ {{ trip.flight ? trip.flight.airline + ' ' + trip.flight.fromCode + ' → ' + trip.flight.toCode : 'Pas de vol' }}
+              </li>
+              <li [class.missing]="!trip.hotel">🏨 {{ trip.hotel ? trip.hotel.name : "Pas d'hôtel" }}</li>
+              <li [class.missing]="trip.activities.length === 0">🎟 {{ trip.activities.length }} activité(s)</li>
+            </ul>
+          </div>
+
+          <div class="trip-side">
+            <p class="price-tag">{{ trip.totalPrice | dt }}</p>
+            @if (trip.budget > 0) {
+              <p class="budget" [class.over]="trip.totalPrice > trip.budget">
+                Budget {{ trip.budget | dt }}
+              </p>
+            }
+
+            <div class="actions">
+              @if (!reservationByTrip().has(trip.id)) {
+                <button type="button" class="btn btn-primary btn-sm" [disabled]="busyId() === trip.id || trip.totalPrice === 0"
+                        (click)="reserve(trip)">Réserver</button>
+              }
+              <button type="button" class="btn btn-outline btn-sm" (click)="edit(trip)">Modifier</button>
+              <button type="button" class="btn btn-danger btn-sm" [disabled]="busyId() === trip.id" (click)="remove(trip)">
+                {{ confirmDeleteId() === trip.id ? 'Confirmer ?' : 'Supprimer' }}
+              </button>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <app-empty-state icon="🗺" heading="Aucun voyage enregistré"
+                         message="Composez votre premier voyage dans le planificateur, ou choisissez un pack tout prêt.">
+          <button type="button" class="btn btn-primary btn-sm" (click)="newTrip()">Composer un voyage</button>
+          <a routerLink="/packs" class="btn btn-outline btn-sm">Voir les packs</a>
+        </app-empty-state>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,141 @@
+.search-panel {
+  grid-template-columns: 1fr 1fr auto;
+}
+
+.search-submit {
+  min-height: 47px;
+  border-radius: var(--radius-sm);
+}
+
+.sort {
+  min-width: 200px;
+}
+
+.flight-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.flight-card {
+  display: grid;
+  grid-template-columns: 170px 1fr 200px;
+  align-items: center;
+  gap: 20px;
+  padding: 22px;
+}
+
+.flight-card.chosen {
+  border-color: var(--color-teal);
+  box-shadow: 0 0 0 2px var(--color-teal);
+}
+
+.airline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.airline-logo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-teal-light);
+  color: var(--color-teal-dark);
+  font-size: 20px;
+}
+
+.airline h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.airline span,
+.flight-route small,
+.flight-price span,
+.flight-price small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.flight-route {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 10px;
+  text-align: center;
+}
+
+.flight-route strong {
+  display: block;
+  font-size: 22px;
+}
+
+.code {
+  display: block;
+  margin: 2px 0;
+  color: var(--color-teal-dark);
+  font-weight: 700;
+}
+
+.route-line {
+  flex: 1;
+  min-width: 70px;
+}
+
+.route-line span {
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+.route-line div {
+  position: relative;
+  height: 2px;
+  margin: 6px 0;
+  background: var(--color-teal);
+}
+
+.route-line div::after {
+  content: '✈';
+  position: absolute;
+  right: 45%;
+  top: -12px;
+  padding: 0 5px;
+  background: var(--color-white);
+  color: var(--color-orange);
+}
+
+.flight-price {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 20px;
+  border-left: 1px solid var(--color-border);
+}
+
+.flight-price strong {
+  color: var(--color-cta);
+  font-size: 23px;
+}
+
+@media (max-width: 1050px) {
+  .flight-card {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .flight-price {
+    grid-column: 1 / -1;
+    padding: 14px 0 0;
+    border-left: none;
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+@media (max-width: 650px) {
+  .search-panel,
+  .flight-card {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,79 @@
+<section class="auth-page">
+  <!-- Partie visuelle (décorative) -->
+  <div class="auth-visual login-visual" aria-hidden="true">
+    <div class="auth-visual-content">
+      <p class="auth-brand"><span>✈</span>TRIPCRAFT</p>
+      <div>
+        <span class="auth-label">BON RETOUR</span>
+        <p class="auth-title">Votre prochaine aventure<br /><span>commence ici.</span></p>
+        <p>Connectez-vous pour retrouver vos voyages, vos réservations et votre programme.</p>
+      </div>
+      <p class="auth-footer">Explorez le monde avec TRIPCRAFT.</p>
+    </div>
+  </div>
+
+  <!-- Formulaire -->
+  <div class="auth-form-side">
+    <div class="auth-card fade-in">
+      <span class="section-label">Espace voyageur</span>
+      <h1>Connectez-vous</h1>
+      <p class="intro">Accédez à votre espace personnel et continuez votre voyage.</p>
+
+      @if (errorMessage()) {
+        <div class="alert alert-error" role="alert">
+          <span aria-hidden="true">✕</span> {{ errorMessage() }}
+        </div>
+      }
+
+      <form (ngSubmit)="onLogin()" novalidate>
+        <div class="field">
+          <label for="email">Adresse email</label>
+          <input type="email" id="email" name="email" class="input" autocomplete="email"
+                 [(ngModel)]="email" placeholder="exemple@email.com" required email #emailField="ngModel"
+                 [attr.aria-invalid]="emailField.invalid && emailField.touched" aria-describedby="email-error" />
+          @if (emailField.invalid && emailField.touched) {
+            <small class="field-error" id="email-error">Veuillez saisir une adresse email valide.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="password">Mot de passe</label>
+          <div class="password-field">
+            <input [type]="showPassword() ? 'text' : 'password'" id="password" name="password" class="input"
+                   autocomplete="current-password" [(ngModel)]="password" placeholder="Votre mot de passe"
+                   required #passwordField="ngModel" />
+            <button type="button" class="password-toggle" (click)="togglePassword()"
+                    [attr.aria-pressed]="showPassword()" aria-controls="password">
+              {{ showPassword() ? 'Masquer' : 'Afficher' }}
+            </button>
+          </div>
+          @if (passwordField.invalid && passwordField.touched) {
+            <small class="field-error">Le mot de passe est obligatoire.</small>
+          }
+        </div>
+
+        <div class="options">
+          <label class="checkbox">
+            <input type="checkbox" name="rememberMe" [(ngModel)]="rememberMe" />
+            Se souvenir de moi
+          </label>
+          <a routerLink="/contact">Mot de passe oublié ?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()">
+          @if (loading()) {
+            <span class="btn-spinner" aria-hidden="true"></span> Connexion en cours…
+          } @else {
+            Se connecter →
+          }
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        Vous n'avez pas encore de compte ?
+        <a routerLink="/register">Créer un compte</a>
+      </p>
+      <a routerLink="/" class="auth-back">← Retour à l'accueil</a>
+    </div>
+  </div>
+</section>

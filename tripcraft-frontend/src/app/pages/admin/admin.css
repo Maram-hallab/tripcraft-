@@ -1,0 +1,166 @@
+.admin h1 {
+  margin: 8px 0;
+  font-size: clamp(26px, 3vw, 32px);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 26px;
+  border-bottom: 2px solid var(--color-border);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -2px;
+  padding: 12px 16px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--color-teal);
+  color: var(--color-navy);
+}
+
+.tab-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-orange);
+  color: var(--color-navy);
+  font-size: 11px;
+  line-height: 20px;
+}
+
+/* ----- tableau de bord ----- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.stat {
+  padding: 20px;
+}
+
+.stat span {
+  display: block;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.stat strong {
+  font-size: 28px;
+}
+
+.stat.highlight {
+  background: var(--color-warning-bg);
+  border-color: #f3d27a;
+}
+
+.alert-warning {
+  align-items: center;
+}
+
+.alert-warning p {
+  flex: 1;
+  margin: 0;
+}
+
+/* ----- tableaux ----- */
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  background: var(--color-bg-soft);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+td small {
+  color: var(--color-muted);
+}
+
+.status-select {
+  display: block;
+  width: auto;
+  margin-top: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+
+.row-actions {
+  white-space: nowrap;
+}
+
+.row-actions .btn + .btn {
+  margin-left: 6px;
+}
+
+/* ----- formulaire pack ----- */
+.add-pack {
+  margin-bottom: 18px;
+}
+
+.pack-form {
+  margin-bottom: 24px;
+  padding: 24px;
+}
+
+.pack-form h2 {
+  margin: 0 0 18px;
+  font-size: 20px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* ----- messages ----- */
+.message {
+  margin-bottom: 14px;
+  padding: 18px 20px;
+}
+
+.message header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.message header small,
+.from {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.message p {
+  margin: 6px 0 0;
+  white-space: pre-line;
+}

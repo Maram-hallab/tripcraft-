@@ -1,0 +1,94 @@
+<app-page-hero
+  tag="UNE QUESTION ?"
+  heading="Contactez-nous"
+  text="Notre équipe vous répond sous 24 heures, du lundi au samedi."
+  image="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600&q=70"
+/>
+
+<div class="section contact-layout">
+  <!-- FORMULAIRE -->
+  <section class="card form-card" aria-labelledby="contact-title">
+    <h2 id="contact-title">Envoyez-nous un message</h2>
+
+    @if (sent()) {
+      <div class="alert alert-success" role="status">
+        <span aria-hidden="true">✓</span> Message bien reçu, merci ! Vous pouvez en envoyer un autre si besoin.
+      </div>
+    }
+
+    <form #contactForm="ngForm" (ngSubmit)="send(contactForm)" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="name">Nom complet *</label>
+          <input id="name" name="name" class="input" autocomplete="name" [(ngModel)]="form.name"
+                 required #name="ngModel" />
+          @if (name.invalid && name.touched) {
+            <span class="field-error">Indiquez votre nom.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="email">Email *</label>
+          <input id="email" name="email" type="email" class="input" autocomplete="email" [(ngModel)]="form.email"
+                 required email #email="ngModel" />
+          @if (email.invalid && email.touched) {
+            <span class="field-error">Indiquez une adresse email valide.</span>
+          }
+        </div>
+
+        <div class="field full-width">
+          <label for="subject">Sujet *</label>
+          <select id="subject" name="subject" class="input" [(ngModel)]="form.subject" required #subject="ngModel">
+            <option value="" disabled>Choisissez un sujet</option>
+            @for (s of subjects; track s) {
+              <option [value]="s">{{ s }}</option>
+            }
+          </select>
+          @if (subject.invalid && subject.touched) {
+            <span class="field-error">Choisissez un sujet.</span>
+          }
+        </div>
+
+        <div class="field full-width">
+          <label for="message">Message *</label>
+          <textarea id="message" name="message" class="input" rows="6" maxlength="2000" [(ngModel)]="form.message"
+                    required minlength="10" #message="ngModel" aria-describedby="message-count"></textarea>
+          <span class="field-hint" id="message-count">{{ form.message.length }} / 2000 caractères</span>
+          @if (message.invalid && message.touched) {
+            <span class="field-error">Votre message doit contenir au moins 10 caractères.</span>
+          }
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="sending()">
+        @if (sending()) {
+          <span class="btn-spinner" aria-hidden="true"></span> Envoi…
+        } @else {
+          Envoyer le message
+        }
+      </button>
+    </form>
+  </section>
+
+  <!-- INFOS + FAQ -->
+  <aside class="side">
+    <div class="card info-card">
+      <h2>Nos coordonnées</h2>
+      <ul>
+        <li><span aria-hidden="true">📍</span> Cité Technologique des Communications, Ariana</li>
+        <li><span aria-hidden="true">✉</span> contact&#64;tripcraft.tn</li>
+        <li><span aria-hidden="true">☎</span> +216 70 000 000</li>
+      </ul>
+    </div>
+
+    <div class="card info-card">
+      <h2>Questions fréquentes</h2>
+      @for (item of faq; track item.question) {
+        <details>
+          <summary>{{ item.question }}</summary>
+          <p>{{ item.answer }}</p>
+        </details>
+      }
+    </div>
+  </aside>
+</div>

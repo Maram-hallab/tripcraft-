@@ -1,0 +1,15 @@
+.search {
+  min-width: 260px;
+}
+
+/* le message "aucune activité" prend toute la largeur de la grille */
+.card-grid app-empty-state {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  .search {
+    width: 100%;
+    min-width: 0;
+  }
+}

@@ -1,0 +1,304 @@
+<app-page-hero
+  tag="VOTRE VOYAGE, VOS CHOIX"
+  heading="Créez votre propre"
+  highlight="aventure"
+  text="Composez votre voyage étape par étape. Le budget se met à jour à chaque ajout."
+  image="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1600&q=70"
+/>
+
+<div class="section planner">
+  @if (trip.isEditing()) {
+    <div class="alert alert-warning editing" role="status">
+      <span aria-hidden="true">✏️</span>
+      <p>Vous modifiez le voyage enregistré « {{ trip.draft().name }} ». Pensez à enregistrer vos changements.</p>
+    </div>
+  }
+
+  <div class="planner-layout">
+    <div class="steps">
+      <!-- ÉTAPE 1 : INFORMATIONS -->
+      <section class="step card" id="step-info" aria-labelledby="step1-title">
+        <div class="step-heading">
+          <span class="step-number" aria-hidden="true">1</span>
+          <div>
+            <h2 id="step1-title">Informations du voyage</h2>
+            <p>Où partez-vous, quand, à combien et avec quel budget ?</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field full-width">
+            <label for="tripName">Nom du voyage</label>
+            <input id="tripName" class="input" placeholder="Ex : Vacances d'hiver à Istanbul"
+                   [ngModel]="trip.draft().name" (ngModelChange)="trip.update({ name: $event })"
+                   [attr.aria-invalid]="submitted() && !!formErrors().name" aria-describedby="err-name" />
+            @if (submitted() && formErrors().name) {
+              <span class="field-error" id="err-name">{{ formErrors().name }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="destination">Destination</label>
+            <input id="destination" class="input" placeholder="Ex : Istanbul" list="planner-destinations"
+                   [ngModel]="trip.draft().destination" (ngModelChange)="trip.update({ destination: $event })"
+                   [attr.aria-invalid]="submitted() && !!formErrors().destination" aria-describedby="err-destination" />
+            <datalist id="planner-destinations">
+              <option value="Djerba"></option>
+              <option value="Istanbul"></option>
+              <option value="Paris"></option>
+              <option value="Rome"></option>
+              <option value="Tozeur"></option>
+              <option value="Hammamet"></option>
+            </datalist>
+            @if (submitted() && formErrors().destination) {
+              <span class="field-error" id="err-destination">{{ formErrors().destination }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="travelers">Voyageurs</label>
+            <select id="travelers" class="input" [ngModel]="trip.draft().travelers"
+                    (ngModelChange)="trip.update({ travelers: +$event })">
+              @for (n of travelerOptions; track n) {
+                <option [ngValue]="n">{{ n }} {{ n > 1 ? 'personnes' : 'personne' }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="startDate">Date de départ</label>
+            <input id="startDate" type="date" class="input" [min]="today"
+                   [ngModel]="trip.draft().startDate" (ngModelChange)="trip.update({ startDate: $event })"
+                   [attr.aria-invalid]="submitted() && !!formErrors().startDate" aria-describedby="err-start" />
+            @if (submitted() && formErrors().startDate) {
+              <span class="field-error" id="err-start">{{ formErrors().startDate }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="endDate">Date de retour</label>
+            <input id="endDate" type="date" class="input" [min]="trip.draft().startDate || today"
+                   [ngModel]="trip.draft().endDate" (ngModelChange)="trip.update({ endDate: $event })"
+                   [attr.aria-invalid]="submitted() && !!formErrors().endDate" aria-describedby="err-end" />
+            @if (submitted() && formErrors().endDate) {
+              <span class="field-error" id="err-end">{{ formErrors().endDate }}</span>
+            }
+          </div>
+
+          <div class="field full-width">
+            <label for="budget">Budget total (DT)</label>
+            <input id="budget" type="number" min="0" step="50" class="input"
+                   [ngModel]="trip.draft().budget" (ngModelChange)="trip.update({ budget: +$event || 0 })" />
+            <span class="field-hint">Pour {{ trip.draft().travelers }} voyageur(s), transport et hébergement compris.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ÉTAPE 2 : VOL ET HÔTEL -->
+      <section class="step card" aria-labelledby="step2-title">
+        <div class="step-heading">
+          <span class="step-number" aria-hidden="true">2</span>
+          <div>
+            <h2 id="step2-title">Transport et hébergement</h2>
+            <p>Choisissez un vol et un hôtel (facultatif).</p>
+          </div>
+        </div>
+
+        <div class="choices">
+          <!-- Vol -->
+          <div class="choice">
+            <span class="choice-icon" aria-hidden="true">✈</span>
+            @if (trip.draft().flight; as flight) {
+              <div class="choice-body">
+                <h3>{{ flight.airline }} · {{ flight.fromCode }} → {{ flight.toCode }}</h3>
+                <p>{{ flight.departureTime }} – {{ flight.arrivalTime }} · {{ flight.duration }}</p>
+                <p class="choice-price">{{ flight.price | dt }} × {{ trip.draft().travelers }} = <strong>{{ trip.flightCost() | dt }}</strong></p>
+              </div>
+              <div class="choice-actions">
+                <a routerLink="/flights" class="btn btn-outline btn-sm">Changer</a>
+                <button type="button" class="btn btn-danger btn-sm" (click)="trip.setFlight(null)"
+                        aria-label="Retirer le vol">Retirer</button>
+              </div>
+            } @else {
+              <div class="choice-body">
+                <h3>Aucun vol choisi</h3>
+                <p>Comparez les vols au départ de Tunisie.</p>
+              </div>
+              <a routerLink="/flights" [queryParams]="{ to: trip.draft().destination || null }"
+                 class="btn btn-dark btn-sm">Choisir un vol</a>
+            }
+          </div>
+
+          <!-- Hôtel -->
+          <div class="choice">
+            <span class="choice-icon" aria-hidden="true">🏨</span>
+            @if (trip.draft().hotel; as hotel) {
+              <div class="choice-body">
+                <h3>{{ hotel.name }} · {{ hotel.city }}</h3>
+                <p>{{ hotel.stars }} étoiles · {{ trip.nights() }} nuit(s) · {{ trip.rooms() }} chambre(s)</p>
+                <p class="choice-price">{{ hotel.pricePerNight | dt }} / nuit = <strong>{{ trip.hotelCost() | dt }}</strong></p>
+                @if (trip.nights() === 0) {
+                  <p class="field-error">Choisissez vos dates pour calculer le prix de l'hôtel.</p>
+                }
+              </div>
+              <div class="choice-actions">
+                <a routerLink="/hotels" class="btn btn-outline btn-sm">Changer</a>
+                <button type="button" class="btn btn-danger btn-sm" (click)="trip.setHotel(null)"
+                        aria-label="Retirer l'hôtel">Retirer</button>
+              </div>
+            } @else {
+              <div class="choice-body">
+                <h3>Aucun hôtel choisi</h3>
+                <p>Du petit budget au 5 étoiles.</p>
+              </div>
+              <a routerLink="/hotels" [queryParams]="{ city: trip.draft().destination || null }"
+                 class="btn btn-dark btn-sm">Choisir un hôtel</a>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- ÉTAPE 3 : ACTIVITÉS -->
+      <section class="step card" aria-labelledby="step3-title">
+        <div class="step-heading">
+          <span class="step-number" aria-hidden="true">3</span>
+          <div>
+            <h2 id="step3-title">Choisissez vos activités</h2>
+            <p>
+              @if (hasLocalSuggestions()) {
+                Nos activités à {{ trip.draft().destination }}.
+              } @else {
+                Toutes nos activités (indiquez une destination pour des suggestions).
+              }
+            </p>
+          </div>
+        </div>
+
+        @if (loadingActivities()) {
+          <app-loading-skeleton [count]="3" />
+        } @else {
+          <div class="activity-grid">
+            @for (activity of suggestions(); track activity.id) {
+              <app-activity-card [activity]="activity" [compact]="true" />
+            } @empty {
+              <p class="field-hint">Aucune activité disponible pour le moment.</p>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- ÉTAPE 4 : PROGRAMME -->
+      <section class="step card" aria-labelledby="step4-title">
+        <div class="step-heading">
+          <span class="step-number" aria-hidden="true">4</span>
+          <div>
+            <h2 id="step4-title">Mon programme jour par jour</h2>
+            <p>Déplacez vos activités sur le jour qui vous convient.</p>
+          </div>
+        </div>
+
+        @if (trip.draft().activities.length === 0) {
+          <div class="empty-program">
+            <span aria-hidden="true">🧳</span>
+            <p>Votre programme est encore vide. Ajoutez des activités à l'étape 3.</p>
+          </div>
+        } @else {
+          <ol class="program">
+            @for (day of trip.program(); track day.day) {
+              <li class="day">
+                <h3>
+                  Jour {{ day.day }}
+                  @if (day.date) {
+                    <span>· {{ day.date | frDate: 'weekday' }}</span>
+                  }
+                </h3>
+
+                @for (activity of day.activities; track activity.id) {
+                  <div class="day-item fade-in">
+                    <img [src]="activity.imageUrl" alt="" width="64" height="64" loading="lazy" />
+                    <div class="day-info">
+                      <strong>{{ activity.name }}</strong>
+                      <span>{{ activity.city }} · {{ activity.duration }} · {{ activity.price * trip.draft().travelers | dt }}</span>
+                    </div>
+                    <label class="sr-only" [for]="'day-' + activity.id">Jour de l'activité {{ activity.name }}</label>
+                    <select class="input day-select" [id]="'day-' + activity.id" [ngModel]="activity.day"
+                            (ngModelChange)="trip.moveActivity(activity.id, +$event)">
+                      @for (n of dayOptions(); track n) {
+                        <option [ngValue]="n">Jour {{ n }}</option>
+                      }
+                    </select>
+                    <button type="button" class="remove" (click)="trip.removeActivity(activity.id)"
+                            [attr.aria-label]="'Retirer ' + activity.name">✕</button>
+                  </div>
+                } @empty {
+                  <p class="free-day">Journée libre</p>
+                }
+              </li>
+            }
+          </ol>
+        }
+      </section>
+    </div>
+
+    <!-- RÉSUMÉ ET BUDGET -->
+    <aside class="summary card" aria-labelledby="summary-title">
+      <h2 id="summary-title">{{ trip.draft().name || 'Mon voyage' }}</h2>
+      <p class="summary-dates">
+        @if (trip.draft().startDate && trip.draft().endDate) {
+          {{ trip.draft().startDate | frDate: 'short' }} → {{ trip.draft().endDate | frDate: 'short' }}
+          · {{ trip.dayCount() }} jour(s)
+        } @else {
+          Dates à définir
+        }
+      </p>
+
+      <dl class="lines">
+        <div><dt>✈ Vol</dt><dd>{{ trip.flightCost() | dt }}</dd></div>
+        <div><dt>🏨 Hôtel</dt><dd>{{ trip.hotelCost() | dt }}</dd></div>
+        <div><dt>🎟 Activités ({{ trip.draft().activities.length }})</dt><dd>{{ trip.activitiesCost() | dt }}</dd></div>
+        <div class="total"><dt>Total</dt><dd>{{ trip.total() | dt }}</dd></div>
+      </dl>
+
+      @if (trip.draft().budget > 0) {
+        <div class="budget" aria-live="polite">
+          <div class="budget-labels">
+            <span>Budget {{ trip.draft().budget | dt }}</span>
+            <span>{{ trip.budgetPercent() }} %</span>
+          </div>
+          <div
+            class="budget-bar"
+            role="progressbar"
+            aria-label="Part du budget utilisée"
+            [attr.aria-valuenow]="trip.budgetPercent()"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <div class="budget-fill" [class.over]="trip.overBudget()" [style.width.%]="trip.budgetPercent()"></div>
+          </div>
+          @if (trip.overBudget()) {
+            <p class="alert alert-error">Budget dépassé de {{ trip.remainingAbs() | dt }}.</p>
+          } @else {
+            <p class="remaining">Il vous reste <strong>{{ trip.remaining() | dt }}</strong></p>
+          }
+        </div>
+      }
+
+      <div class="summary-actions">
+        <button type="button" class="btn btn-primary btn-block" [disabled]="saving()" (click)="save(true)">
+          @if (saving()) {
+            <span class="btn-spinner" aria-hidden="true"></span>
+          }
+          Réserver ce voyage
+        </button>
+        <button type="button" class="btn btn-outline btn-block" [disabled]="saving()" (click)="save()">
+          {{ trip.isEditing() ? 'Enregistrer les modifications' : 'Enregistrer le voyage' }}
+        </button>
+        <button type="button" class="link-button reset" (click)="reset()">
+          {{ confirmReset() ? 'Cliquez encore pour tout effacer' : 'Recommencer un nouveau voyage' }}
+        </button>
+      </div>
+
+      <p class="note">Prix de démonstration. Hôtel : 1 chambre pour 2 voyageurs.</p>
+    </aside>
+  </div>
+</div>

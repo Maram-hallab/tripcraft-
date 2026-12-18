@@ -1,0 +1,17 @@
+/* La mise en page commune (.auth-*) est dans src/styles.css */
+.login-visual {
+  background-image: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1400&q=70');
+}
+
+.options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.options a {
+  font-weight: 600;
+}

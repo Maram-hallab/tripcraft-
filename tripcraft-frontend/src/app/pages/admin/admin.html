@@ -1,0 +1,253 @@
+<section class="section admin">
+  <div class="results-header">
+    <div class="section-heading">
+      <span class="section-label">Administration</span>
+      <h1>Espace administrateur</h1>
+      <p>Gérez le catalogue, les réservations et les messages des voyageurs.</p>
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" (click)="load()" [disabled]="loading()">↻ Actualiser</button>
+  </div>
+
+  <!-- Onglets -->
+  <div class="tabs" role="tablist" aria-label="Sections de l'administration">
+    @for (t of tabs; track t.id) {
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        [id]="'tab-' + t.id"
+        [attr.aria-selected]="tab() === t.id"
+        [attr.aria-controls]="'panel-' + t.id"
+        (click)="tab.set(t.id)"
+      >
+        {{ t.label }}
+        @if (t.id === 'reservations' && stats()?.pendingReservations) {
+          <span class="tab-count">{{ stats()?.pendingReservations }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <app-loading-skeleton variant="row" [count]="4" />
+  } @else if (error()) {
+    <app-empty-state type="error" icon="⚠️" heading="Chargement impossible" [message]="error()">
+      <button type="button" class="btn btn-dark btn-sm" (click)="load()">Réessayer</button>
+    </app-empty-state>
+  } @else {
+    <!-- TABLEAU DE BORD -->
+    @if (tab() === 'dashboard') {
+      @if (stats(); as s) {
+      <div role="tabpanel" id="panel-dashboard" aria-labelledby="tab-dashboard" class="fade-in">
+        <div class="stats">
+          <div class="stat card"><span>Chiffre d'affaires confirmé</span><strong>{{ s.revenue | dt }}</strong></div>
+          <div class="stat card"><span>Réservations</span><strong>{{ s.reservations }}</strong></div>
+          <div class="stat card highlight"><span>En attente de confirmation</span><strong>{{ s.pendingReservations }}</strong></div>
+          <div class="stat card"><span>Utilisateurs</span><strong>{{ s.users }}</strong></div>
+          <div class="stat card"><span>Voyages composés</span><strong>{{ s.trips }}</strong></div>
+          <div class="stat card"><span>Packs au catalogue</span><strong>{{ s.packs }}</strong></div>
+          <div class="stat card"><span>Messages reçus</span><strong>{{ s.messages }}</strong></div>
+        </div>
+
+        @if (s.pendingReservations > 0) {
+          <div class="alert alert-warning">
+            <span aria-hidden="true">⏳</span>
+            <p>{{ s.pendingReservations }} réservation(s) attendent votre confirmation.</p>
+            <button type="button" class="btn btn-dark btn-sm" (click)="tab.set('reservations')">Voir</button>
+          </div>
+        }
+      </div>
+      }
+    }
+
+    <!-- RÉSERVATIONS -->
+    @if (tab() === 'reservations') {
+      <div role="tabpanel" id="panel-reservations" aria-labelledby="tab-reservations" class="fade-in">
+        @if (reservations().length === 0) {
+          <app-empty-state icon="🎫" heading="Aucune réservation pour le moment" />
+        } @else {
+          <div class="table-wrapper card">
+            <table>
+              <caption class="sr-only">Toutes les réservations</caption>
+              <thead>
+                <tr>
+                  <th scope="col">N°</th>
+                  <th scope="col">Client</th>
+                  <th scope="col">Voyage / pack</th>
+                  <th scope="col">Voyageurs</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of reservations(); track r.id) {
+                  <tr>
+                    <td>{{ r.id }}</td>
+                    <td>
+                      <strong>{{ r.userName }}</strong><br />
+                      <small>{{ r.userEmail }}</small>
+                    </td>
+                    <td>
+                      {{ r.packName ?? r.tripName ?? '—' }}<br />
+                      <small>{{ r.packId ? 'Pack' : 'Sur mesure' }} · {{ r.destination }}</small>
+                    </td>
+                    <td>{{ r.travelers }}</td>
+                    <td>{{ r.totalPrice | dt }}</td>
+                    <td>{{ r.createdAt | frDate: 'short' }}</td>
+                    <td>
+                      <app-status-badge [status]="r.status" />
+                      <label class="sr-only" [for]="'status-' + r.id">Changer le statut de la réservation {{ r.id }}</label>
+                      <select class="input status-select" [id]="'status-' + r.id" [ngModel]="r.status"
+                              (ngModelChange)="changeStatus(r, $event)">
+                        @for (st of statuses; track st[0]) {
+                          <option [value]="st[0]">{{ st[1] }}</option>
+                        }
+                      </select>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- PACKS -->
+    @if (tab() === 'packs') {
+      <div role="tabpanel" id="panel-packs" aria-labelledby="tab-packs" class="fade-in">
+        @if (showPackForm()) {
+          <form class="card pack-form" #packFormRef="ngForm" (ngSubmit)="savePack(packFormRef)" novalidate>
+            <h2>{{ packForm.id ? 'Modifier le pack' : 'Nouveau pack' }}</h2>
+            <div class="form-grid">
+              <div class="field">
+                <label for="p-name">Nom *</label>
+                <input id="p-name" name="name" class="input" [(ngModel)]="packForm.name" required />
+              </div>
+              <div class="field">
+                <label for="p-destination">Destination *</label>
+                <input id="p-destination" name="destination" class="input" placeholder="Ville, Pays"
+                       [(ngModel)]="packForm.destination" required />
+              </div>
+              <div class="field">
+                <label for="p-days">Durée (jours) *</label>
+                <input id="p-days" name="durationDays" type="number" min="1" class="input"
+                       [(ngModel)]="packForm.durationDays" required />
+              </div>
+              <div class="field">
+                <label for="p-nights">Nuits *</label>
+                <input id="p-nights" name="nights" type="number" min="0" class="input"
+                       [(ngModel)]="packForm.nights" required />
+              </div>
+              <div class="field">
+                <label for="p-price">Prix par personne (DT) *</label>
+                <input id="p-price" name="price" type="number" min="0" class="input"
+                       [(ngModel)]="packForm.price" required />
+              </div>
+              <div class="field">
+                <label for="p-category">Catégorie *</label>
+                <select id="p-category" name="category" class="input" [(ngModel)]="packForm.category" required>
+                  @for (c of categories; track c) {
+                    <option [value]="c">{{ c }}</option>
+                  }
+                </select>
+              </div>
+              <div class="field">
+                <label for="p-rating">Note (sur 5)</label>
+                <input id="p-rating" name="rating" type="number" min="0" max="5" step="0.1" class="input"
+                       [(ngModel)]="packForm.rating" />
+              </div>
+              <div class="field">
+                <label for="p-badge">Badge</label>
+                <input id="p-badge" name="badge" class="input" placeholder="Ex : -20 %"
+                       [(ngModel)]="packForm.badge" />
+              </div>
+              <div class="field full-width">
+                <label for="p-image">URL de l'image</label>
+                <input id="p-image" name="imageUrl" type="url" class="input" placeholder="https://…"
+                       [(ngModel)]="packForm.imageUrl" />
+              </div>
+              <div class="field full-width">
+                <label for="p-description">Description</label>
+                <textarea id="p-description" name="description" class="input" rows="3"
+                          [(ngModel)]="packForm.description"></textarea>
+              </div>
+              <div class="field full-width">
+                <label for="p-includes">Éléments inclus (un par ligne)</label>
+                <textarea id="p-includes" name="includesText" class="input" rows="4"
+                          [(ngModel)]="packForm.includesText"></textarea>
+              </div>
+              <label class="checkbox full-width">
+                <input type="checkbox" name="featured" [(ngModel)]="packForm.featured" />
+                Mettre en avant sur la page d'accueil
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" [disabled]="savingPack()">
+                {{ savingPack() ? 'Enregistrement…' : 'Enregistrer' }}
+              </button>
+              <button type="button" class="btn btn-outline" (click)="cancelPackForm()">Annuler</button>
+            </div>
+          </form>
+        } @else {
+          <button type="button" class="btn btn-primary btn-sm add-pack" (click)="newPack()">+ Ajouter un pack</button>
+        }
+
+        <div class="table-wrapper card">
+          <table>
+            <caption class="sr-only">Packs du catalogue</caption>
+            <thead>
+              <tr>
+                <th scope="col">Pack</th>
+                <th scope="col">Catégorie</th>
+                <th scope="col">Durée</th>
+                <th scope="col">Prix</th>
+                <th scope="col">Accueil</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (pack of packs(); track pack.id) {
+                <tr>
+                  <td><strong>{{ pack.name }}</strong><br /><small>{{ pack.destination }}</small></td>
+                  <td>{{ pack.category }}</td>
+                  <td>{{ pack.durationDays }} j / {{ pack.nights }} n</td>
+                  <td>{{ pack.price | dt }}</td>
+                  <td>{{ pack.featured ? 'Oui' : 'Non' }}</td>
+                  <td class="row-actions">
+                    <button type="button" class="btn btn-outline btn-sm" (click)="editPack(pack)"
+                            [attr.aria-label]="'Modifier ' + pack.name">Modifier</button>
+                    <button type="button" class="btn btn-danger btn-sm" (click)="deletePack(pack)"
+                            [attr.aria-label]="'Supprimer ' + pack.name">
+                      {{ confirmDeleteId() === pack.id ? 'Confirmer ?' : 'Supprimer' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <!-- MESSAGES -->
+    @if (tab() === 'messages') {
+      <div role="tabpanel" id="panel-messages" aria-labelledby="tab-messages" class="fade-in">
+        @for (m of messages(); track m.id) {
+          <article class="message card">
+            <header>
+              <strong>{{ m.subject }}</strong>
+              <small>{{ m.createdAt | frDate }}</small>
+            </header>
+            <p class="from">{{ m.name }} · <a [href]="'mailto:' + m.email">{{ m.email }}</a></p>
+            <p>{{ m.message }}</p>
+          </article>
+        } @empty {
+          <app-empty-state icon="✉️" heading="Aucun message reçu" />
+        }
+      </div>
+    }
+  }
+</section>

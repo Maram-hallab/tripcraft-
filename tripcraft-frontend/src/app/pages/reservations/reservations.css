@@ -1,0 +1,71 @@
+.reservation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reservation {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 22px;
+}
+
+.type-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-teal-light);
+  font-size: 24px;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.info h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.info p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.info .small {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.side .price-tag {
+  font-size: 20px;
+}
+
+@media (max-width: 650px) {
+  .reservation {
+    flex-wrap: wrap;
+  }
+
+  .side {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

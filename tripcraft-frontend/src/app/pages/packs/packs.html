@@ -1,0 +1,83 @@
+<app-page-hero
+  tag="NOS OFFRES EXCLUSIVES"
+  heading="Votre prochain voyage"
+  highlight="commence ici"
+  text="Pas le temps de tout organiser ? Nos packs réunissent vol, hôtel et activités, prêts à réserver en un clic."
+  image="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=70"
+>
+  <a href="#all-packs" class="btn btn-primary">Explorer les packs ↓</a>
+</app-page-hero>
+
+<section class="section" id="all-packs" aria-labelledby="packs-title">
+  <div class="results-header">
+    <div class="section-heading">
+      <span class="section-label">Voyagez autrement</span>
+      <h2 id="packs-title">Nos packs de voyage</h2>
+      @if (!loading() && !error()) {
+        <p class="results-count" aria-live="polite">{{ visiblePacks().length }} pack(s)</p>
+      }
+    </div>
+
+    <div class="field sort">
+      <label for="sort">Trier par</label>
+      <select id="sort" class="input" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+        <option value="price_asc">Prix croissant</option>
+        <option value="price_desc">Prix décroissant</option>
+        <option value="rating">Meilleures notes</option>
+        <option value="duration">Durée</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="chips" role="group" aria-label="Filtrer par catégorie">
+    @for (category of categories(); track category) {
+      <button type="button" class="chip" [attr.aria-pressed]="selectedCategory() === category"
+              (click)="selectedCategory.set(category)">
+        {{ category }}
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <app-loading-skeleton [count]="6" />
+  } @else if (error()) {
+    <app-empty-state type="error" icon="⚠️" heading="Les packs n'ont pas pu être chargés" [message]="error()">
+      <button type="button" class="btn btn-dark btn-sm" (click)="load()">Réessayer</button>
+    </app-empty-state>
+  } @else {
+    <div class="card-grid">
+      @for (pack of visiblePacks(); track pack.id) {
+        <app-pack-card class="fade-in" [pack]="pack" />
+      } @empty {
+        <app-empty-state icon="🎁" heading="Aucun pack dans cette catégorie">
+          <button type="button" class="btn btn-dark btn-sm" (click)="selectedCategory.set('Tous')">Voir tous les packs</button>
+        </app-empty-state>
+      }
+    </div>
+  }
+</section>
+
+<section class="section section-soft" aria-labelledby="why-packs">
+  <div class="section-heading centered">
+    <span class="section-label">Les avantages</span>
+    <h2 id="why-packs">Pourquoi choisir un pack ?</h2>
+  </div>
+
+  <div class="advantages">
+    <div class="advantage">
+      <span aria-hidden="true">⏱</span>
+      <h3>Gain de temps</h3>
+      <p>Tout est déjà organisé : il ne reste qu'à choisir vos dates.</p>
+    </div>
+    <div class="advantage">
+      <span aria-hidden="true">💰</span>
+      <h3>Prix tout compris</h3>
+      <p>Un seul prix par personne, sans mauvaise surprise.</p>
+    </div>
+    <div class="advantage">
+      <span aria-hidden="true">🌍</span>
+      <h3>Destinations variées</h3>
+      <p>Plage, culture, désert ou nature : il y en a pour toutes les envies.</p>
+    </div>
+  </div>
+</section>

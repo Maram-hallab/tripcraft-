@@ -1,0 +1,98 @@
+<section class="auth-page">
+  <!-- Partie visuelle (décorative) -->
+  <div class="auth-visual register-visual" aria-hidden="true">
+    <div class="auth-visual-content">
+      <p class="auth-brand"><span>✈</span>TRIPCRAFT</p>
+      <div>
+        <span class="auth-label">BIENVENUE</span>
+        <p class="auth-title">Votre voyage<br /><span>commence ici.</span></p>
+        <p>Créez votre compte pour enregistrer vos voyages, réserver et suivre vos réservations.</p>
+      </div>
+      <p class="auth-footer">Explorez le monde, un voyage à la fois.</p>
+    </div>
+  </div>
+
+  <!-- Formulaire -->
+  <div class="auth-form-side">
+    <div class="auth-card fade-in">
+      <span class="section-label">Commencez l'aventure</span>
+      <h1>Créer un compte</h1>
+      <p class="intro">Les champs marqués d'un * sont obligatoires.</p>
+
+      @if (errorMessage()) {
+        <div class="alert alert-error" role="alert">
+          <span aria-hidden="true">✕</span> {{ errorMessage() }}
+        </div>
+      }
+
+      <form (ngSubmit)="onRegister()" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="firstName">Prénom *</label>
+            <input id="firstName" name="firstName" class="input" autocomplete="given-name"
+                   [(ngModel)]="firstName" required />
+          </div>
+          <div class="field">
+            <label for="lastName">Nom *</label>
+            <input id="lastName" name="lastName" class="input" autocomplete="family-name"
+                   [(ngModel)]="lastName" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">Adresse email *</label>
+          <input id="email" type="email" name="email" class="input" autocomplete="email"
+                 placeholder="exemple@email.com" [(ngModel)]="email" required email />
+        </div>
+
+        <div class="field">
+          <label for="phone">Téléphone</label>
+          <input id="phone" type="tel" name="phone" class="input" autocomplete="tel"
+                 placeholder="+216 …" [(ngModel)]="phone" />
+        </div>
+
+        <div class="field">
+          <label for="password">Mot de passe *</label>
+          <div class="password-field">
+            <input id="password" [type]="showPassword() ? 'text' : 'password'" name="password" class="input"
+                   autocomplete="new-password" [(ngModel)]="password" minlength="8" required
+                   aria-describedby="password-hint" />
+            <button type="button" class="password-toggle" (click)="showPassword.set(!showPassword())"
+                    [attr.aria-pressed]="showPassword()" aria-controls="password">
+              {{ showPassword() ? 'Masquer' : 'Afficher' }}
+            </button>
+          </div>
+          <span class="field-hint" id="password-hint">Au moins 8 caractères.</span>
+        </div>
+
+        <div class="field">
+          <label for="confirmPassword">Confirmer le mot de passe *</label>
+          <input id="confirmPassword" [type]="showPassword() ? 'text' : 'password'" name="confirmPassword"
+                 class="input" autocomplete="new-password" [(ngModel)]="confirmPassword" required />
+          @if (confirmPassword && password !== confirmPassword) {
+            <span class="field-error">Les mots de passe ne correspondent pas.</span>
+          }
+        </div>
+
+        <label class="checkbox">
+          <input type="checkbox" name="acceptTerms" [(ngModel)]="acceptTerms" />
+          J'accepte les conditions d'utilisation. *
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()">
+          @if (loading()) {
+            <span class="btn-spinner" aria-hidden="true"></span> Création du compte…
+          } @else {
+            Créer mon compte →
+          }
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        Vous avez déjà un compte ?
+        <a routerLink="/login">Se connecter</a>
+      </p>
+      <a routerLink="/" class="auth-back">← Retour à l'accueil</a>
+    </div>
+  </div>
+</section>
